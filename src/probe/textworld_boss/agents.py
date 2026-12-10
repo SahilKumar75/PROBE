@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import re
 
 from probe.rule_shift.agents import _default_client, _extract_json
@@ -372,7 +373,7 @@ class TWProbe2Agent:
         return command, f"hyps={self.hypotheses[:2]} | plan={self.plan[:50]}{tag}"
 
 
-STUCK_STEPS = 5
+STUCK_STEPS = int(os.getenv("PROBE_STUCK_STEPS", "5"))
 
 
 class TWProbe3Agent:

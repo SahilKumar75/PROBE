@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import os
+import random
 
 from probe.rule_shift.agents import _default_client, _extract_json, _parse_key
 
@@ -90,6 +92,12 @@ class ProbeAgent:
         self._client = client
         self.confirmed: dict[str, str] = {}
         self.ruled_out: dict[str, set[str]] = {}
+        self.misconfirm_rate = float(os.getenv("PROBE_MISCONFIRM_RATE", "0"))
+        self.demotion = os.getenv("PROBE_NO_DEMOTION", "0") != "1"
+        self.rng = random.Random(int(os.getenv("PROBE_MISCONFIRM_SEED", "0")))
+        self.keys: list[str] = []
+        self.injected = 0
+        self.first_confirmed: set[str] = set()
 
     def _client_or_default(self):
         if self._client is None:
@@ -103,8 +111,17 @@ class ProbeAgent:
         cue, key, reward = last["cue"], last["key"], last["reward"]
         self.ruled_out.setdefault(cue, set())
         if reward == 1:
-            self.confirmed[cue] = key
+            wrong = [k for k in self.keys if k != key]
+            first = cue not in self.first_confirmed
+            self.first_confirmed.add(cue)
+            if first and wrong and self.rng.random() < self.misconfirm_rate:
+                self.confirmed[cue] = self.rng.choice(wrong)
+                self.injected += 1
+            else:
+                self.confirmed[cue] = key
             self.ruled_out[cue] = set()
+            return "none"
+        if self.confirmed.get(cue) == key and not self.demotion:
             return "none"
         if self.confirmed.get(cue) == key:
             del self.confirmed[cue]
@@ -115,6 +132,7 @@ class ProbeAgent:
 
     def act(self, obs: dict, history: list[dict]) -> tuple[str, str]:
         keys = obs["keys"]
+        self.keys = list(keys)
         cue = obs["cue"]
         self.ruled_out.setdefault(cue, set())
 

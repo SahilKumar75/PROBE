@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import re
 
 from probe.rule_shift.agents import _default_client, _extract_json
@@ -266,7 +267,7 @@ class MiniHackProbeAAgent(MiniHackProbeAgent):
         # cooldown tick + assignment
         self.cooldown = {a: t - 1 for a, t in self.cooldown.items() if t - 1 > 0}
         if self.prev_index is not None and obs["screen"] == (self.prev_screen or ""):
-            self.cooldown[self.prev_index] = 3
+            self.cooldown[self.prev_index] = int(os.getenv("PROBE_COOLDOWN", "3"))
 
         ledger_lines = [
             f"{n}: moved x{e['moved']}, blocked x{e['blocked']}"
