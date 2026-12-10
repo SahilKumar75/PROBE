@@ -1,0 +1,44 @@
+[
+ {
+  "rate": 0,
+  "demotion": true,
+  "mean": 0.873,
+  "ci95": 0.038,
+  "injected": 0
+ },
+ {
+  "rate": 0,
+  "demotion": false,
+  "mean": 0.873,
+  "ci95": 0.038,
+  "injected": 0
+ },
+ {
+  "rate": 0.25,
+  "demotion": true,
+  "mean": 0.767,
+  "ci95": 0.048,
+  "injected": 96
+ },
+ {
+  "rate": 0.25,
+  "demotion": false,
+  "mean": 0.643,
+  "ci95": 0.067,
+  "injected": 100
+ },
+ {
+  "rate": 0.5,
+  "demotion": true,
+  "mean": 0.681,
+  "ci95": 0.046,
+  "injected": 183
+ },
+ {
+  "rate": 0.5,
+  "demotion": false,
+  "mean": 0.452,
+  "ci95": 0.051,
+  "injected": 188
+ }
+]

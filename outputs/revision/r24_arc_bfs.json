@@ -1,0 +1,70 @@
+{
+ "simple_maze": [
+  {
+   "level": 1,
+   "solved": true,
+   "chain_length": 10,
+   "nodes": 99
+  },
+  {
+   "level": 2,
+   "solved": true,
+   "chain_length": 22,
+   "nodes": 222,
+   "game_won": true
+  }
+ ],
+ "merge": [
+  {
+   "level": 1,
+   "solved": true,
+   "chain_length": 6,
+   "nodes": 196
+  },
+  {
+   "level": 2,
+   "solved": true,
+   "chain_length": 17,
+   "nodes": 5338
+  },
+  {
+   "level": 3,
+   "solved": false,
+   "chain_length": null,
+   "nodes": 20000
+  }
+ ],
+ "complex_maze": [
+  {
+   "level": 1,
+   "solved": true,
+   "chain_length": 10,
+   "nodes": 522
+  },
+  {
+   "level": 2,
+   "solved": true,
+   "chain_length": 30,
+   "nodes": 4392
+  },
+  {
+   "level": 3,
+   "solved": true,
+   "chain_length": 35,
+   "nodes": 10408
+  },
+  {
+   "level": 4,
+   "solved": true,
+   "chain_length": 24,
+   "nodes": 5721
+  },
+  {
+   "level": 5,
+   "solved": true,
+   "chain_length": 22,
+   "nodes": 12861,
+   "game_won": true
+  }
+ ]
+}

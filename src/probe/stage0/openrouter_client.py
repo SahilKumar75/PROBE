@@ -13,6 +13,28 @@ DEFAULT_MODELS = [
     "meta-llama/llama-3.3-70b-instruct",
 ]
 
+# Hard spend guard: PROBE_SPEND_CAP is an absolute ceiling on the key's
+# cumulative OpenRouter usage in USD. Checked on the first call and every
+# PROBE_SPEND_CHECK_EVERY calls; the process exits once usage reaches it.
+_CALLS = 0
+
+
+def _key_usage(api_key: str) -> float:
+    req = request.Request(OPENROUTER_BASE_URL + "/key", headers={"Authorization": f"Bearer {api_key}"})
+    with request.urlopen(req, timeout=30) as response:
+        return float(json.loads(response.read().decode("utf-8"))["data"]["usage"])
+
+
+def _spend_guard(api_key: str) -> None:
+    global _CALLS
+    cap = os.getenv("PROBE_SPEND_CAP")
+    every = int(os.getenv("PROBE_SPEND_CHECK_EVERY", "25"))
+    _CALLS += 1
+    if cap and (_CALLS == 1 or _CALLS % every == 0):
+        used = _key_usage(api_key)
+        if used >= float(cap):
+            raise SystemExit(f"PROBE_SPEND_CAP reached: usage {used:.4f} >= cap {float(cap):.4f}")
+
 
 class OpenRouterClient:
     def __init__(
@@ -49,6 +71,9 @@ class OpenRouterClient:
         }
         if self.max_tokens is not None:
             payload["max_tokens"] = self.max_tokens
+        if os.getenv("OPENROUTER_PROVIDER_SORT"):
+            payload["provider"] = {"sort": os.getenv("OPENROUTER_PROVIDER_SORT")}
+        _spend_guard(self.api_key)
         body = json.dumps(payload).encode("utf-8")
         req = request.Request(
             OPENROUTER_API_URL,
@@ -66,6 +91,11 @@ class OpenRouterClient:
         choices = data.get("choices", [])
         if not choices:
             raise RuntimeError(f"OpenRouter returned no choices: {data}")
+        log = os.getenv("PROBE_USAGE_LOG")
+        if log:
+            with open(log, "a") as fh:
+                fh.write(json.dumps({"t": time.time(), "model": data.get("model"), "provider": data.get("provider"),
+                                     "usage": data.get("usage")}) + "\n")
         text = (choices[0].get("message", {}).get("content") or "").strip()
         if not text:
             raise RuntimeError(f"OpenRouter returned no text: {data}")

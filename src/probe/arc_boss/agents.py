@@ -337,7 +337,32 @@ class ARCProbe53Agent(ARCProbeAgent):
         return aid, coord, f"mech={self.mechanics[:60]} | dead={dead}{tag}"
 
 
+ORACLE_RULES = {
+    "simple_maze": "ACTION1 moves your player (the colour 8 cell) up, ACTION2 down, ACTION3 left, ACTION4 right. "
+                   "Walls block movement. Reach the exit (the colour 9 cell) to clear the level.",
+    "complex_maze": "ACTION1 moves your player up, ACTION2 down, ACTION3 left, ACTION4 right. Walls block movement; "
+                    "some blocks can be pushed by walking into them. Every move uses energy and the level is lost when "
+                    "the energy bar runs out, so take a short route. Reach the exit cell to clear the level.",
+    "merge": "ACTION1 moves your player up, ACTION2 down, ACTION3 left, ACTION4 right. Walking into a loose piece "
+             "merges it into your player, changing its shape. The level is cleared when your player's shape matches "
+             "the target shape shown on the grid.",
+}
+
+
+class ARCOracleAgent(ARCProbe53Agent):
+    """R2.4 oracle-rules arm: probe5.3 given the TRUE action semantics and win
+    condition of the game (read from the game source), so any remaining
+    failure cannot be blamed on rule induction. Game chosen by ARC_ORACLE_GAME."""
+
+    def act(self, obs_text: str, available: list[int], history: list[dict]):
+        import os
+        rules = ORACLE_RULES.get(os.getenv("ARC_ORACLE_GAME", ""), "")
+        self.mechanics = "GIVEN, correct: " + rules
+        return super().act(f"GROUND TRUTH RULES (given, correct): {rules}\n{obs_text}", available, history)
+
+
 VARIANTS = {
+    "oracle_arc": ARCOracleAgent,
     "baseline_arc": ARCBaselineAgent,
     "reflexion_arc": ARCReflexionAgent,
     "probe_arc": ARCProbeAgent,
