@@ -1,0 +1,16 @@
+# Recreatable artifacts are kept local only, so the public repo cannot be used to
+# copy or reproduce the manuscript or its results.
+data/
+traces/
+outputs/
+runlogs/
+src/
+scripts/
+config/
+docs/
+tests/
+plots/
+.DS_Store
+__pycache__/
+*.pyc
+.env
